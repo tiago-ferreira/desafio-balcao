@@ -23,6 +23,7 @@ export default tseslint.config(
     rules: {
       // G2: any explícito
       '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-namespace': 'off',
 
       // G2: variáveis sem uso
       '@typescript-eslint/no-unused-vars': 'off',

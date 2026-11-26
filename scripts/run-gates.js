@@ -80,8 +80,8 @@ function checkUnitTests() {
     const output = (err.stdout?.toString() || '') + (err.stderr?.toString() || '')
     const lines = output.split('\n')
     for (const line of lines) {
-      // Vitest output: FAIL src/services/conferencia.test.ts > ...
-      const match = line.match(/FAIL\s+(src\/.*\.test\.ts)/)
+      // Vitest output: FAIL src/services/conferencia.test.ts
+      const match = line.match(/FAIL\s+([^\s[]+\.test\.ts)/)
       if (match) {
         addViolation('G3', path.join('api', match[1].trim()))
       }

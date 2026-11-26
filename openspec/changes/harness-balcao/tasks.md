@@ -18,14 +18,14 @@
 
 ## 3. Refatoração do Código Legado
 
-- [ ] 3.1 Refatorar rotas em `api/src/http/` eliminando importações de `@prisma/client` e `api/src/repositories/` (G4) e verificar com gate G4
-- [ ] 3.2 Isolar leituras de `process.env` exclusivamente em `api/src/config/` e `import.meta.env` em `web/src/config/` (G5) e verificar com gate G5
-- [ ] 3.3 Refatorar serviços em `api/src/services/` eliminando dependências de `express`, `multer` e tipos de `api/src/http/` (G6) e verificar com gate G6
-- [ ] 3.4 Isolar uso de `openai` exclusivamente em `api/src/integrations/` (G7) e verificar com gate G7
-- [ ] 3.5 Isolar `web/` de qualquer importação de `api/` (G8) e verificar com gate G8
-- [ ] 3.6 Eliminar ciclos de importação em `api/src/` e `web/src/` (G9) e verificar com gate G9
-- [ ] 3.7 Remover código morto, exports e dependências não utilizadas em `api/` e `web/` (G10) e verificar com gate G10
-- [ ] 3.8 Resolver erros remanescentes de TypeScript (G1) e ESLint (G2) e garantir que testes unitários passem (G3)
+- [x] 3.1 Refatorar rotas em `api/src/http/` eliminando importações de `@prisma/client` e `api/src/repositories/` (G4) e verificar com gate G4
+- [x] 3.2 Isolar leituras de `process.env` exclusivamente em `api/src/config/` e `import.meta.env` em `web/src/config/` (G5) e verificar com gate G5
+- [x] 3.3 Refatorar serviços em `api/src/services/` eliminando dependências de `express`, `multer` e tipos de `api/src/http/` (G6) e verificar com gate G6
+- [x] 3.4 Isolar uso de `openai` exclusivamente em `api/src/integrations/` (G7) e verificar com gate G7
+- [x] 3.5 Isolar `web/` de qualquer importação de `api/` (G8) e verificar com gate G8
+- [x] 3.6 Eliminar ciclos de importação em `api/src/` e `web/src/` (G9) e verificar com gate G9
+- [x] 3.7 Remover código morto, exports e dependências não utilizadas em `api/` e `web/` (G10) e verificar com gate G10
+- [x] 3.8 Resolver erros remanescentes de TypeScript (G1) e ESLint (G2) e garantir que testes unitários passem (G3)
 
 ## 4. Git Hook Pre-commit e Validação dos Gates
 
