@@ -6,7 +6,7 @@
 - [x] 1.2 Ajustar `prisma/seed.ts` para torná-lo estritamente idempotente com `upsert` e verificar executando o seed duas vezes consecutivas sem erro
 - [x] 1.3 Implementar script `scripts/up.sh` (com `npm run up`) que sobe Postgres, aplica migrations, roda seed e inicia API, Worker e Web com gravação de PIDs em `.run/`
 - [x] 1.4 Implementar script `scripts/down.sh` (com `npm run down`) que encerra apenas os processos da respectiva cópia e verificar conferindo que processos externos não são afetados
-- [ ] 1.5 Testar subida simultânea de duas worktrees (`copia-a` e `copia-b`) e validar isolamento de portas, banco de dados e diretório de anexos
+- [x] 1.5 Testar subida simultânea de duas worktrees (`copia-a` e `copia-b`) e validar isolamento de portas, banco de dados e diretório de anexos
 
 ## 2. Infraestrutura e Orquestrador dos Gates
 

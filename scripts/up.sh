@@ -42,34 +42,35 @@ VITE_API_URL=${API_URL}
 EOF
 
 # Sobe postgres compartilhado
-docker compose up -d db >/dev/null 2>&1
+docker compose -p balcao up -d db >/dev/null 2>&1
 
 # Aguarda postgres ficar pronto
-until docker compose exec -T db pg_isready -U balcao >/dev/null 2>&1; do
+until docker compose -p balcao exec -T db pg_isready -U balcao >/dev/null 2>&1; do
   sleep 0.5
 done
 
 # Cria base de dados isolada para esta worktree se não existir
-docker compose exec -T db psql -U balcao -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'" | grep -q 1 || \
-docker compose exec -T db psql -U balcao -d postgres -c "CREATE DATABASE \"${DB_NAME}\";" >/dev/null 2>&1
+docker compose -p balcao exec -T db psql -U balcao -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'" | grep -q 1 || \
+docker compose -p balcao exec -T db psql -U balcao -d postgres -c "CREATE DATABASE \"${DB_NAME}\";" >/dev/null 2>&1
 
-# Executa migrações e seed idempotente
+# Gera Prisma Client se necessário e executa migrações e seed idempotente
+(cd api && npx prisma generate >/dev/null 2>&1)
 (cd api && DATABASE_URL="$DATABASE_URL" npx prisma migrate deploy >/dev/null 2>&1)
 (cd api && DATABASE_URL="$DATABASE_URL" npm run seed >/dev/null 2>&1)
 
 # Encerra processos anteriores desta cópia se ainda estiverem rodando
 "$SCRIPT_DIR/down.sh" >/dev/null 2>&1 || true
 
-# Inicia API
-(cd api && exec npm run start) </dev/null > "$RUN_DIR/api.log" 2>&1 &
+# Inicia API com nohup
+nohup bash -c "cd '$ROOT_DIR/api' && exec npm run start" </dev/null > "$RUN_DIR/api.log" 2>&1 &
 echo $! > "$RUN_DIR/api.pid"
 
-# Inicia Worker
-(cd api && exec npm run worker) </dev/null > "$RUN_DIR/worker.log" 2>&1 &
+# Inicia Worker com nohup
+nohup bash -c "cd '$ROOT_DIR/api' && exec npm run worker" </dev/null > "$RUN_DIR/worker.log" 2>&1 &
 echo $! > "$RUN_DIR/worker.pid"
 
-# Inicia Web
-(cd web && exec npx vite --port "$WEB_PORT" --strictPort --host) </dev/null > "$RUN_DIR/web.log" 2>&1 &
+# Inicia Web com nohup
+nohup bash -c "cd '$ROOT_DIR/web' && exec npx vite --port '$WEB_PORT' --strictPort --host" </dev/null > "$RUN_DIR/web.log" 2>&1 &
 echo $! > "$RUN_DIR/web.pid"
 
 # Aguarda API responder
