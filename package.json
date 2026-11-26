@@ -1,0 +1,10 @@
+{
+  "name": "balcao",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "up": "bash scripts/up.sh",
+    "down": "bash scripts/down.sh",
+    "gates": "bash scripts/gates.sh"
+  }
+}
