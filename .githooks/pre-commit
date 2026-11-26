@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -e
+
+echo "==> Executando Pre-commit Hook: Verificação de Tipos e Lint <=="
+
+# 1. Checagem de tipos
+echo "Verificando tipos em api/..."
+(cd api && npx tsc --noEmit)
+
+echo "Verificando tipos em web/..."
+(cd web && npx tsc --noEmit)
+
+# 2. Checagem de lint
+echo "Verificando lint em api/ e web/..."
+npx eslint "api/src/**/*.{ts,tsx}" "web/src/**/*.{ts,tsx}"
+
+echo "==> Pre-commit hook aprovado! <=="

@@ -29,9 +29,9 @@
 
 ## 4. Git Hook Pre-commit e Validação dos Gates
 
-- [ ] 4.1 Criar pre-commit hook em `.githooks/pre-commit` executando verificação de tipos e lint, e configurar ativação automática no `up.sh`
-- [ ] 4.2 Testar bloqueio do pre-commit contra commits intencionais com erro de tipo e variável não utilizada
-- [ ] 4.3 Executar `bash kit-gates/verificar.sh . "npm run gates"` e validar que todas as violações G1 a G10 são classificadas como `barrada`
+- [x] 4.1 Criar pre-commit hook em `.githooks/pre-commit` executando verificação de tipos e lint, e configurar ativação automática no `up.sh`
+- [x] 4.2 Testar bloqueio do pre-commit contra commits intencionais com erro de tipo e variável não utilizada
+- [x] 4.3 Executar `bash kit-gates/verificar.sh . "npm run gates"` e validar que todas as violações G1 a G10 são classificadas como `barrada`
 
 ## 5. Documentação e Registro de Incidentes
 
