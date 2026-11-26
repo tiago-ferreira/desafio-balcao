@@ -10,11 +10,11 @@
 
 ## 2. Infraestrutura e Orquestrador dos Gates
 
-- [ ] 2.1 Instalar e configurar `dependency-cruiser` com regras para G4, G6 (incluindo `type-only imports`), G7, G8 (incluindo `type-only imports`), G9 e regra própria G11 (repositórios sem HTTP)
-- [ ] 2.2 Configurar ESLint com regras estritas para G2 (unused vars, imports, no-explicit-any) e regra própria G12 (banimento de console.log)
-- [ ] 2.3 Instalar e configurar `knip` para validação de G10 (dead code, unused exports e dependências órfãs)
-- [ ] 2.4 Criar script unificado `scripts/gates.sh` (com `npm run gates`) que roda todas as checagens sem parar na primeira falha e formata a saída em `<RULE_ID> <arquivo>`
-- [ ] 2.5 Criar arquivos versionados de violação para as regras próprias G11 e G12 em pasta de exemplos e verificar que os gates falham quando aplicadas
+- [x] 2.1 Instalar e configurar `dependency-cruiser` com regras para G4, G6 (incluindo `type-only imports`), G7, G8 (incluindo `type-only imports`), G9 e regra própria G11 (repositórios sem HTTP)
+- [x] 2.2 Configurar ESLint com regras estritas para G2 (unused vars, imports, no-explicit-any) e regra própria G12 (banimento de console.log)
+- [x] 2.3 Instalar e configurar `knip` para validação de G10 (dead code, unused exports e dependências órfãs)
+- [x] 2.4 Criar script unificado `scripts/gates.sh` (com `npm run gates`) que roda todas as checagens sem parar na primeira falha e formata a saída em `<RULE_ID> <arquivo>`
+- [x] 2.5 Criar arquivos versionados de violação para as regras próprias G11 e G12 em pasta de exemplos e verificar que os gates falham quando aplicadas
 
 ## 3. Refatoração do Código Legado
 

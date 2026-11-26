@@ -1,0 +1,3 @@
+export function logIndevido(): void {
+  console.log('violação da regra G12: log solto em produção')
+}
