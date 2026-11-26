@@ -1,99 +1,126 @@
-# Balcão
+# Balcão — Central de Atendimento
 
-Central de chamados. Clientes abrem chamados, uma IA faz a triagem (categoria e prioridade) em segundo plano, atendentes assumem, respondem e resolvem, e o admin acompanha as estatísticas.
+O **Balcão** é uma plataforma de atendimento e gerenciamento de chamados. Clientes abrem chamados, um worker de segundo plano classifica categoria e prioridade via IA, atendentes gerenciam as interações e administradores acompanham estatísticas do sistema.
 
-- `api/`: API em Express + Prisma e o worker de triagem.
-- `web/`: front em React + Vite.
-- `blackbox/`: testes caixa-preta da API.
+Este repositório possui uma infraestrutura completa de **Harness Engineering**, garantindo determinismo na subida de ambientes, suporte nativo a múltiplas worktrees simultâneas e uma barreira automatizada de qualidade com 12 gates de arquitetura e código.
 
-## Pré-requisitos
+Para instruções operacionais sintetizadas para LLMs e agentes de IA, consulte [AGENTS.md](./AGENTS.md).
 
+---
+
+## 🚀 Como Rodar o Projeto
+
+Toda a gestão do ciclo de vida é unificada em comandos simples na raiz do repositório:
+
+### 1. Pré-requisitos
 - Node.js 22 ou superior
-- Docker com `docker compose`
+- Docker e Docker Compose
 
-## Como subir
-
-Siga os passos na ordem. Cada parte roda em um terminal separado.
-
-**1.** Na raiz do projeto, suba o banco (Postgres 16 na porta 5432, banco `balcao`, usuário e senha `balcao`):
-
+### 2. Subir o ambiente (`npm run up`)
 ```bash
-docker compose up -d
+npm run up
 ```
+O script executa de forma 100% automatizada e idempotente:
+1. Aloca portas determinísticas (`API_PORT`, `WEB_PORT`), banco de dados e pastas de anexos isoladas.
+2. Inicia o contêiner compartilhado do PostgreSQL (`balcao-db-1`) se ainda não estiver em execução.
+3. Cria o banco de dados dedicado desta cópia/worktree.
+4. Gera o Prisma Client, aplica as migrações e roda o seed de dados.
+5. Inicia a **API**, o **Worker de Triagem** e o **Frontend Web** desacoplados em segundo plano com logs gravados em `.run/`.
+6. Configura o hook de pre-commit no Git local.
 
-**2.** Instale as dependências da API e crie o `.env`:
+Ao final, o terminal exibirá as URLs e portas ativas para acesso:
+- **API**: `http://localhost:<API_PORT>`
+- **Frontend**: `http://localhost:<WEB_PORT>`
 
+### 3. Encerrar o ambiente (`npm run down`)
 ```bash
-cd api && npm install && cp .env.example .env
+npm run down
 ```
+Encerra imediatamente a API, o Worker e o Frontend da respectiva pasta de trabalho, liberando as portas sem derrubar processos de outras worktrees ou desligar o banco compartilhado.
 
-**3.** Ainda dentro de `api/`, rode as migrations e a seed:
+---
 
-```bash
-npx prisma migrate deploy && npm run seed
-```
+## 👥 Contas de Acesso (Seed)
 
-**4.** Ainda dentro de `api/`, suba a API (porta 4000):
-
-```bash
-npm run dev
-```
-
-**5.** Em outro terminal, a partir da raiz, suba o worker de triagem:
-
-```bash
-cd api && npm run worker
-```
-
-**6.** Em outro terminal, a partir da raiz, suba o front (porta 5173):
-
-```bash
-cd web && npm install && npm run dev
-```
-
-Abra http://localhost:5173.
-
-## Contas da seed
+O banco de dados vem pré-populado de maneira idempotente com os seguintes usuários:
 
 | Papel | E-mail | Senha |
 |---|---|---|
-| admin | `admin@balcao.dev` | `Admin@123` |
-| atendente | `agente@balcao.dev` | `Agente@123` |
-| cliente | `cliente@balcao.dev` | `Cliente@123` |
+| **Administrador** | `admin@balcao.dev` | `Admin@123` |
+| **Atendente** | `agente@balcao.dev` | `Agente@123` |
+| **Cliente** | `cliente@balcao.dev` | `Cliente@123` |
 
-## IA
+---
 
-Por padrão a API usa o modo fake (`AI_MODE=fake` no `.env`), que classifica os chamados por palavras-chave e não precisa de chave nenhuma. Para usar a OpenAI, coloque `AI_MODE=openai` e preencha `OPENAI_API_KEY`.
+## 🛡️ Gates de Qualidade (`npm run gates`)
 
-## Testes
-
-**Unitários**, dentro de `api/` (não precisam de banco):
+O repositório conta com um orquestrador unificado de gates que valida todas as regras em uma única execução determinística. O comando não para na primeira falha e emite uma linha de diagnóstico padronizada por infração:
 
 ```bash
-npm test
+npm run gates
 ```
 
-**Integração**, dentro de `api/`. Eles usam um banco separado, `balcao_test`, que precisa ser criado e migrado na mão antes da primeira vez. Com o banco do passo 1 no ar, a partir da raiz:
+### Invariantes Verificadas (G1 a G12)
+
+| Gate | Ferramenta | Descrição |
+|---|---|---|
+| **G1** | `tsc` | Verificação estrita de tipos TypeScript em `api/` e `web/` sem erros de compilação. |
+| **G2** | `eslint` | Proibição de variáveis não utilizadas, imports órfãos e tipagem `any` explícita. |
+| **G3** | `vitest` | Execução e aprovação de todos os testes unitários da aplicação. |
+| **G4** | `depcruise` | Camada HTTP (`api/src/http/routes/`) não pode importar `@prisma/client` nem repositórios. |
+| **G5** | `ripgrep` | Acesso a variáveis de ambiente (`process.env` / `import.meta.env`) isolado em `src/config/env.ts`. |
+| **G6** | `depcruise` | Camada de domínio (`services/`) não importa `express`, `multer` ou tipos HTTP. |
+| **G7** | `depcruise` | SDKs de IA (`openai`) restritos exclusivamente à pasta `api/src/integrations/`. |
+| **G8** | `depcruise` | O frontend (`web/`) não importa nenhum código, entidade ou tipo de `api/`. |
+| **G9** | `depcruise` | Ausência total de dependências circulares em `api/src/` e `web/src/`. |
+| **G10** | `knip` | Código morto, arquivos sem uso, exports órfãos e dependências não utilizadas. |
+| **G11** *(Própria)* | `depcruise` | Repositórios (`api/src/repositories/`) não podem importar `express` nem bibliotecas HTTP. |
+| **G12** *(Própria)* | `eslint` | Proibição de `console.log` em código de produção em `api/src/` e `web/src/`. |
+
+### Como Testar as Regras Próprias (G11 e G12)
+
+Arquivos contendo violações versionadas estão disponíveis em `exemplos-violacoes/`. Para verificar o comportamento das regras próprias:
 
 ```bash
-docker compose exec db psql -U balcao -c "CREATE DATABASE balcao_test"
-cd api
-DATABASE_URL=postgresql://balcao:balcao@localhost:5432/balcao_test npx prisma migrate deploy
-npm run test:integration
+bash exemplos-violacoes/testar-regras-proprias.sh
 ```
+O teste injeta propositalmente:
+1. `G11-violacao.ts` em `api/src/repositories/` (importando express): o gate acusa `G11 api/src/repositories/G11-violacao.ts`.
+2. `G12-violacao.ts` em `api/src/services/` (chamando `console.log`): o gate acusa `G12 api/src/services/G12-violacao.ts`.
+3. Limpa os arquivos temporários e revalida que a base volta a ficar 100% íntegra.
 
-**Caixa-preta**, com a API e o worker no ar (passos 4 e 5), a partir da raiz:
+---
 
+## 🪝 Pre-commit Hook
+
+O hook de pre-commit em `.githooks/pre-commit` é ativado automaticamente pelo `npm run up`. Ele intercepta qualquer tentativa de commit que viole a tipagem do TypeScript ou as regras de lint do ESLint, prevenindo regressões acidentais no repositório.
+
+---
+
+## 🏢 Arquitetura e Suporte a Múltiplas Worktrees
+
+### Isolamento de Worktrees
+Para permitir o trabalho simultâneo de múltiplos agentes ou desenvolvedores via Git Worktrees sem colisões de ambiente:
+- **Portas determinísticas**: `scripts/env-config.sh` gera um offset a partir do hash do caminho absoluto do diretório (`cksum`), garantindo portas exclusivas para API e Web.
+- **Banco de Dados lógicos dedicados**: Um único contêiner compartilhado de PostgreSQL (`balcao-db-1`) atende a todas as instâncias, criando bancos isolados como `balcao_<offset>` para cada diretório de trabalho.
+- **Uploads desacoplados**: Cada worktree grava anexos em sua própria pasta `.run/uploads/`.
+- **Rastreabilidade de processos**: Os PIDs de cada serviço são armazenados em `.run/*.pid`, permitindo desligamento seletivo pelo `npm run down`.
+
+Para testar a subida e isolamento de duas instâncias simultâneas:
 ```bash
-cd blackbox && npm install && npm test
+bash scripts/test-worktrees.sh
 ```
 
-## Problemas comuns
+### Arquitetura de Camadas
+A base segue estrita separação de responsabilidades:
+- `api/src/http/routes/`: Handlers HTTP enxutos que realizam parse/validação de requisição e delegam para a camada de serviços.
+- `api/src/services/`: Casos de uso e regras de negócio puras, sem referências a frameworks HTTP.
+- `api/src/repositories/`: Interfaces e implementações Prisma desacopladas de regras de negócio e de HTTP.
+- `api/src/integrations/`: Adaptadores externos para IA (`openai`) e notificações.
+- `api/src/config/`: Ponto único e tipado com Zod para variáveis de ambiente.
 
-- **Porta 4000 ocupada**: tem outra API rodando. Descubra o processo com `lsof -i :4000` e mate com `kill -9 <pid>`.
-- **Porta 5173 ocupada**: o Vite não troca de porta sozinho. Mate o processo que está nela, do mesmo jeito.
-- **Porta 5432 ocupada**: provavelmente tem um Postgres instalado na máquina. Pare ele (`sudo service postgresql stop`) antes do passo 1.
-- **A seed falha com "Unique constraint failed"**: a seed já rodou nesse banco. Para começar do zero, rode `docker compose down -v` e volte ao passo 1.
-- **Chamado fica "Em triagem" para sempre**: o worker não está rodando. Veja o passo 5.
-- **Erro de CORS no navegador**: abra o front em `http://localhost:5173`, e não em `127.0.0.1`.
-- **Os anexos sumiram**: eles ficam em `/tmp/balcao/uploads`, que é apagado quando a máquina reinicia.
+---
+
+## 📖 Histórico de Incidentes
+
+Para detalhes sobre incidentes de engenharia enfrentados, causas-raiz investigadas e correções aplicadas ao longo da construção deste harness, consulte [docs/incidentes.md](./docs/incidentes.md).

@@ -35,10 +35,10 @@
 
 ## 5. Documentação e Registro de Incidentes
 
-- [ ] 5.1 Criar `AGENTS.md` na raiz com no máximo 60 linhas contendo o índice operacional e comandos essenciais
-- [ ] 5.2 Atualizar `CLAUDE.md` para redirecionar para `AGENTS.md`
-- [ ] 5.3 Registrar pelo menos 3 incidentes reais ocorridos durante o desenvolvimento em `docs/incidentes.md` com causa, correção e hash de commit
-- [ ] 5.4 Reescrever `README.md` com todas as seções obrigatórias para humanos (como rodar, seed, gates, decisões e link de incidentes)
+- [x] 5.1 Criar `AGENTS.md` na raiz com no máximo 60 linhas contendo o índice operacional e comandos essenciais
+- [x] 5.2 Atualizar `CLAUDE.md` para redirecionar para `AGENTS.md`
+- [x] 5.3 Registrar pelo menos 3 incidentes reais ocorridos durante o desenvolvimento em `docs/incidentes.md` com causa, correção e hash de commit
+- [x] 5.4 Reescrever `README.md` com todas as seções obrigatórias para humanos (como rodar, seed, gates, decisões e link de incidentes)
 
 ## 6. Validação Integrada Final
 
