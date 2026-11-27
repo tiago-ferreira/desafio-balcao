@@ -42,5 +42,5 @@
 
 ## 6. Validação Integrada Final
 
-- [ ] 6.1 Executar a suíte de testes caixa-preta oficial (`blackbox/`) contra duas worktrees simultâneas e verificar que ambas passam com 100% de sucesso
-- [ ] 6.2 Validar ausência total de comentários de supressão (`eslint-disable`, `@ts-ignore`, etc.) na base de código
+- [x] 6.1 Executar a suíte de testes caixa-preta oficial (`blackbox/`) contra duas worktrees simultâneas e verificar que ambas passam com 100% de sucesso
+- [x] 6.2 Validar ausência total de comentários de supressão (`eslint-disable`, `@ts-ignore`, etc.) na base de código
