@@ -17,11 +17,18 @@ if [ -d ".git" ] || git rev-parse --git-dir >/dev/null 2>&1; then
 fi
 
 # Instala dependências se necessário
+if [ ! -d "node_modules" ] || [ ! -x "node_modules/.bin/eslint" ] || [ ! -x "node_modules/.bin/depcruise" ] || [ ! -x "node_modules/.bin/knip" ]; then
+  if [ -f "package-lock.json" ]; then
+    npm ci --silent || npm install --no-package-lock --silent
+  else
+    npm install --no-package-lock --silent
+  fi
+fi
 if [ ! -d "api/node_modules" ]; then
-  (cd api && npm install --silent)
+  (cd api && (npm ci --silent || npm install --no-package-lock --silent))
 fi
 if [ ! -d "web/node_modules" ]; then
-  (cd web && npm install --silent)
+  (cd web && (npm ci --silent || npm install --no-package-lock --silent))
 fi
 
 # Gera .env isolado para api e web

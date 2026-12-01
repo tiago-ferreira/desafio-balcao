@@ -6,6 +6,7 @@ import path from 'path'
 
 const ROOT_DIR = process.cwd()
 const violations = new Set()
+const toolErrors = []
 
 function addViolation(rule, file, extra = '') {
   // Normaliza o caminho relativo ao root
@@ -46,7 +47,7 @@ function checkTypes() {
 // -----------------------------------------------------------------------------
 function checkLint() {
   try {
-    execSync('npx eslint -f json "api/src/**/*.{ts,tsx}" "web/src/**/*.{ts,tsx}"', {
+    execSync('npx --no-install eslint -f json "api/src/**/*.{ts,tsx}" "web/src/**/*.{ts,tsx}"', {
       cwd: ROOT_DIR,
       stdio: 'pipe',
     })
@@ -65,7 +66,8 @@ function checkLint() {
         }
       }
     } catch {
-      // Ignora erro de parse de JSON se output não for JSON
+      const stderr = err.stderr?.toString().trim() || err.message
+      toolErrors.push(`ESLint falhou ao executar (rode "npm run up" ou "npm install" na raiz): ${stderr}`)
     }
   }
 }
@@ -95,24 +97,29 @@ function checkUnitTests() {
 function checkDependencies() {
   try {
     const raw = execSync(
-      'npx depcruise --config .dependency-cruiser.cjs --output-type json api/src web/src',
+      'npx --no-install depcruise --config .dependency-cruiser.cjs --output-type json api/src web/src',
       { cwd: ROOT_DIR, stdio: 'pipe' }
     ).toString()
-    parseDepcruise(raw)
+    if (!parseDepcruise(raw)) {
+      toolErrors.push('dependency-cruiser retornou saída inválida.')
+    }
   } catch (err) {
     const raw = err.stdout?.toString() || ''
-    parseDepcruise(raw)
+    if (!parseDepcruise(raw)) {
+      const stderr = err.stderr?.toString().trim() || err.message
+      toolErrors.push(`dependency-cruiser falhou ao executar (rode "npm run up" ou "npm install" na raiz): ${stderr}`)
+    }
   }
 }
 
 function parseDepcruise(rawJson) {
-  if (!rawJson) return
+  if (!rawJson) return false
   try {
     // depcruise pode imprimir avisos antes do json
     const jsonStart = rawJson.indexOf('{')
-    if (jsonStart === -1) return
+    if (jsonStart === -1) return false
     const data = JSON.parse(rawJson.slice(jsonStart))
-    if (!data.summary || !data.summary.violations) return
+    if (!data.summary || !data.summary.violations) return false
 
     for (const v of data.summary.violations) {
       const rule = v.rule.name
@@ -122,8 +129,9 @@ function parseDepcruise(rawJson) {
         addViolation('G9', v.to)
       }
     }
+    return true
   } catch {
-    // fallback
+    return false
   }
 }
 
@@ -158,16 +166,30 @@ function checkEnvUsage() {
 // -----------------------------------------------------------------------------
 function checkKnip() {
   let raw = ''
+  let execErr = null
   try {
-    raw = execSync('npx knip --reporter json', { cwd: ROOT_DIR, stdio: 'pipe' }).toString()
+    raw = execSync('npx --no-install knip --reporter json', { cwd: ROOT_DIR, stdio: 'pipe' }).toString()
   } catch (err) {
+    execErr = err
     raw = err.stdout?.toString() || ''
   }
 
-  if (!raw) return
+  if (!raw) {
+    if (execErr) {
+      const stderr = execErr.stderr?.toString().trim() || execErr.message
+      toolErrors.push(`knip falhou ao executar (rode "npm run up" ou "npm install" na raiz): ${stderr}`)
+    }
+    return
+  }
   try {
     const jsonStart = raw.indexOf('{')
-    if (jsonStart === -1) return
+    if (jsonStart === -1) {
+      if (execErr) {
+        const stderr = execErr.stderr?.toString().trim() || execErr.message
+        toolErrors.push(`knip falhou ao executar (rode "npm run up" ou "npm install" na raiz): ${stderr}`)
+      }
+      return
+    }
     const data = JSON.parse(raw.slice(jsonStart))
     if (!data.issues) return
 
@@ -189,7 +211,10 @@ function checkKnip() {
       }
     }
   } catch {
-    // fallback
+    if (execErr) {
+      const stderr = execErr.stderr?.toString().trim() || execErr.message
+      toolErrors.push(`knip falhou ao executar (rode "npm run up" ou "npm install" na raiz): ${stderr}`)
+    }
   }
 }
 
@@ -209,7 +234,11 @@ for (const v of sortedViolations) {
   console.log(v)
 }
 
-if (sortedViolations.length > 0) {
+for (const errMsg of toolErrors) {
+  console.error(errMsg)
+}
+
+if (sortedViolations.length > 0 || toolErrors.length > 0) {
   process.exit(1)
 } else {
   console.log('Todos os gates passaram com sucesso!')
