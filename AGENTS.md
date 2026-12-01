@@ -8,7 +8,7 @@ Hub operacional com ponteiros essenciais para agentes executando tarefas neste r
 - **Parar ambiente**: `npm run down` (encerra apenas processos locais sem afetar outros worktrees).
 - **Rodar gates de qualidade**: `npm run gates` (avalia G1–G12 determinísticamente sem interrupção).
 - **Testes unitários**: `cd api && npm test`
-- **Testes caixa-preta**: `cd blackbox && npm test`
+- **Testes caixa-preta**: `cd blackbox && npm ci && API_URL=<URL_DA_API> npm test` (use a URL da API exibida pelo `npm run up`).
 
 ## Contas de Acesso (Seed)
 
@@ -20,7 +20,7 @@ Hub operacional com ponteiros essenciais para agentes executando tarefas neste r
 
 ## Regras de Arquitetura e Invariantes
 
-- **Fluxo de camadas**: `http/routes` -> `services` -> `repositories` -> `prisma`. Rotas não importam Prisma/repositórios diretamente.
+- **Fluxo de camadas**: `api/src/http/` -> `api/src/services/` -> `api/src/repositories/` -> `prisma`. Camada `http/` não importa Prisma nem repositórios.
 - **Isolamento de ambiente**: `process.env` restrito a `api/src/config/env.ts`; `import.meta.env` restrito a `web/src/config/env.ts`.
 - **Serviços puros**: `api/src/services/` não importa Express, Multer ou `http/`.
 - **Integrações isoladas**: SDKs externos (ex: `openai`) restritos a `api/src/integrations/`.
