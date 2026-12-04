@@ -9,7 +9,7 @@ Este documento registra incidentes reais ocorridos durante a preparação do amb
 - **Data / Fase**: Fase 1 — Automação de Ciclo de Vida
 - **Contexto**: Ao invocar `scripts/up.sh` em uma subshell de automação, os serviços da API, Worker e Frontend Vite subiam inicialmente, mas eram encerrados assim que o script principal ou a subshell do agente finalizava a execução.
 - **Causa Raiz**: O script iniciava os processos com execução em subshell assíncrona (`(cd api && npm run start) &`). Quando a shell controladora encerrava, sinais de `SIGHUP` eram propagados para toda a árvore de processos filhos, matando a API e o Worker.
-- **Correção no Harness**: Substituição pelo desacoplamento explícito com `nohup bash -c "cd '$ROOT_DIR/api' && exec npm run start" </dev/null > "$RUN_DIR/api.log" 2>&1 &`, persistindo o PID real obtido via `$!` em `.run/api.pid`, `.run/worker.pid` e `.run/web.pid`. O script `scripts/down.sh` foi implementado para realizar o encerramento gracioso via envio de sinais `TERM` e `KILL` diretamente aos PIDs registrados.
+- **Correção no Harness**: Substituição pelo desacoplamento explícito em `scripts/up.sh` com `nohup bash -c "cd '$ROOT_DIR/api' && exec npm run start" </dev/null > "$RUN_DIR/api.log" 2>&1 &`, persistindo o PID real obtido via `$!` em `.run/api.pid`, `.run/worker.pid` e `.run/web.pid` para permitir o encerramento seletivo pelo `scripts/down.sh`.
 - **Commit**: [`8e0e62b`](https://github.com/tiago-ferreira/desafio-balcao/commit/8e0e62b) (`feat(harness): automação de ambiente e validação de worktrees simultâneas`)
 
 ---

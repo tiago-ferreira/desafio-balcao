@@ -81,12 +81,32 @@ nohup bash -c "cd '$ROOT_DIR/web' && exec npx vite --port '$WEB_PORT' --strictPo
 echo $! > "$RUN_DIR/web.pid"
 
 # Aguarda API responder
+API_READY=0
 for _ in $(seq 1 40); do
   if curl -sf "http://localhost:${API_PORT}/api/health" >/dev/null 2>&1; then
+    API_READY=1
     break
   fi
   sleep 0.5
 done
+if [ "$API_READY" -ne 1 ]; then
+  echo "ERRO: API não respondeu em http://localhost:${API_PORT}/api/health. Verifique ${RUN_DIR}/api.log." >&2
+  exit 1
+fi
+
+# Aguarda Frontend responder
+WEB_READY=0
+for _ in $(seq 1 30); do
+  if curl -sf "http://localhost:${WEB_PORT}" >/dev/null 2>&1; then
+    WEB_READY=1
+    break
+  fi
+  sleep 0.5
+done
+if [ "$WEB_READY" -ne 1 ]; then
+  echo "ERRO: Frontend não respondeu em http://localhost:${WEB_PORT}. Verifique ${RUN_DIR}/web.log." >&2
+  exit 1
+fi
 
 cat <<EOF
 ==================================================

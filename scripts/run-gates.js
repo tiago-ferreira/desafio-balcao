@@ -28,15 +28,21 @@ function checkTypes() {
     try {
       execSync('npx tsc --noEmit', { cwd: path.join(ROOT_DIR, dir), stdio: 'pipe' })
     } catch (err) {
-      const output = err.stdout?.toString() || ''
+      const output = (err.stdout?.toString() || '') + '\n' + (err.stderr?.toString() || '')
       const lines = output.split('\n')
+      let matched = false
       for (const line of lines) {
         // Ex: src/services/contagem-pendentes.ts(3,10): error TS2322...
         const match = line.match(/^([^(]+)\(\d+,\d+\):\s*error\s*TS\d+:/)
         if (match) {
           const filePath = path.join(dir, match[1].trim())
           addViolation('G1', filePath)
+          matched = true
         }
+      }
+      if (!matched) {
+        const stderr = output.trim() || err.message
+        toolErrors.push(`TypeScript (${dir}) falhou ao executar: ${stderr}`)
       }
     }
   }
@@ -47,7 +53,7 @@ function checkTypes() {
 // -----------------------------------------------------------------------------
 function checkLint() {
   try {
-    execSync('npx --no-install eslint -f json "api/src/**/*.{ts,tsx}" "web/src/**/*.{ts,tsx}"', {
+    execSync('npx --no-install eslint --max-warnings=0 -f json "api/src/**/*.{ts,tsx}" "web/src/**/*.{ts,tsx}"', {
       cwd: ROOT_DIR,
       stdio: 'pipe',
     })
@@ -79,14 +85,20 @@ function checkUnitTests() {
   try {
     execSync('npm test', { cwd: path.join(ROOT_DIR, 'api'), stdio: 'pipe' })
   } catch (err) {
-    const output = (err.stdout?.toString() || '') + (err.stderr?.toString() || '')
+    const output = (err.stdout?.toString() || '') + '\n' + (err.stderr?.toString() || '')
     const lines = output.split('\n')
+    let matched = false
     for (const line of lines) {
       // Vitest output: FAIL src/services/conferencia.test.ts
-      const match = line.match(/FAIL\s+([^\s[]+\.test\.ts)/)
+      const match = line.match(/FAIL\s+([^\s[]+\.test\.tsx?)/)
       if (match) {
         addViolation('G3', path.join('api', match[1].trim()))
+        matched = true
       }
+    }
+    if (!matched) {
+      const stderr = output.trim() || err.message
+      toolErrors.push(`Testes unitários (G3) falharam ao executar: ${stderr}`)
     }
   }
 }
@@ -191,6 +203,11 @@ function checkKnip() {
       return
     }
     const data = JSON.parse(raw.slice(jsonStart))
+    if (Array.isArray(data.files)) {
+      for (const unusedFile of data.files) {
+        addViolation('G10', unusedFile)
+      }
+    }
     if (!data.issues) return
 
     for (const issue of data.issues) {
@@ -206,6 +223,11 @@ function checkKnip() {
       }
       if (issue.dependencies && issue.dependencies.length > 0) {
         for (const dep of issue.dependencies) {
+          addViolation('G10', file, dep.name)
+        }
+      }
+      if (issue.devDependencies && issue.devDependencies.length > 0) {
+        for (const dep of issue.devDependencies) {
           addViolation('G10', file, dep.name)
         }
       }

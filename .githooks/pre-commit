@@ -12,6 +12,6 @@ echo "Verificando tipos em web/..."
 
 # 2. Checagem de lint
 echo "Verificando lint em api/ e web/..."
-npx eslint "api/src/**/*.{ts,tsx}" "web/src/**/*.{ts,tsx}"
+npx eslint --max-warnings=0 "api/src/**/*.{ts,tsx}" "web/src/**/*.{ts,tsx}"
 
 echo "==> Pre-commit hook aprovado! <=="
